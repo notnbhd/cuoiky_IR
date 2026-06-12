@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+openai
+sentence-transformers
+faiss-cpu
+langchain
+langchain-text-splitters
+numpy
+requests
+rank-bm25
