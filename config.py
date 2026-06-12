@@ -37,6 +37,11 @@ USE_RERANKER = True
 RETRIEVAL_TOP_K = 20
 # Final number of chunks after reranking to send to the LLM
 RERANK_TOP_K = 5
+# Minimum score to keep a chunk. Set to None to disable filtering.
+# With reranker (CrossEncoder): scores are roughly -10 to +10; 0.0 is a safe default.
+# Without reranker (vector only): cosine similarity in [0, 1]; 0.3 is a safe default.
+RERANKER_SCORE_THRESHOLD: float | None = 0.0
+VECTOR_SCORE_THRESHOLD: float | None = 0.3
 # Weights for Reciprocal Rank Fusion (RRF) — BM25 vs Vector
 BM25_WEIGHT = 1.0
 VECTOR_WEIGHT = 1.0

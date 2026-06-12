@@ -15,11 +15,13 @@ from config import (
     HF_CACHE_DIR,
     HF_OFFLINE,
     RERANKER_MODEL_NAME,
+    RERANKER_SCORE_THRESHOLD,
     RETRIEVAL_TOP_K,
     RERANK_TOP_K,
     RRF_K,
     USE_RERANKER,
     VECTOR_DB_DIR,
+    VECTOR_SCORE_THRESHOLD,
     VECTOR_WEIGHT,
 )
 
@@ -252,8 +254,14 @@ def retrieve(query: str, top_k: int) -> list[str]:
     # --- Stage 1a: Vector search (FAISS) ---
     q_emb = _embedder.encode([query], normalize_embeddings=True)
     q_emb = np.array(q_emb, dtype="float32")
-    _, faiss_ids = index.search(q_emb, fetch_k)
-    vector_ids = [int(i) for i in faiss_ids[0] if 0 <= i < len(chunks)]
+    faiss_scores, faiss_ids = index.search(q_emb, fetch_k)
+    if VECTOR_SCORE_THRESHOLD is not None:
+        vector_ids = [
+            int(i) for i, s in zip(faiss_ids[0], faiss_scores[0])
+            if 0 <= i < len(chunks) and s >= VECTOR_SCORE_THRESHOLD
+        ]
+    else:
+        vector_ids = [int(i) for i in faiss_ids[0] if 0 <= i < len(chunks)]
 
     # --- Stage 1b: BM25 search ---
     tokenized_query = _tokenize(query)
@@ -279,6 +287,10 @@ def retrieve(query: str, top_k: int) -> list[str]:
         scored = sorted(
             zip(candidate_ids, rerank_scores), key=lambda x: x[1], reverse=True
         )
+
+        if RERANKER_SCORE_THRESHOLD is not None:
+            scored = [(cid, s) for cid, s in scored if s >= RERANKER_SCORE_THRESHOLD]
+            print(f"[rag] Reranker threshold {RERANKER_SCORE_THRESHOLD}: {len(scored)} chunks kept")
 
         final_k = min(top_k, len(scored))
         return [chunks[cid] for cid, _ in scored[:final_k]]
