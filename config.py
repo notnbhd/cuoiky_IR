@@ -31,6 +31,8 @@ HF_CACHE_DIR = ""
 EMBED_MODEL_NAME = "keepitreal/vietnamese-sbert"
 # Cross-encoder reranker model (cached the same way as embedding model)
 RERANKER_MODEL_NAME = "namdp-ptit/ViRanker"
+# Set to False to skip reranking entirely and use RRF order directly (faster)
+USE_RERANKER = True
 # Number of candidates to fetch before reranking (from each retriever)
 RETRIEVAL_TOP_K = 20
 # Final number of chunks after reranking to send to the LLM

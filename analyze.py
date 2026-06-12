@@ -156,6 +156,7 @@ def _evaluate() -> dict | None:
         resp = requests.post(
             f"{TEACHER_BASE_URL}/competition/evaluate",
             headers={"X-Student-ID": STUDENT_ID},
+            json={"document_received": False},
             timeout=800,
         )
         resp.raise_for_status()

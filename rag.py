@@ -18,6 +18,7 @@ from config import (
     RETRIEVAL_TOP_K,
     RERANK_TOP_K,
     RRF_K,
+    USE_RERANKER,
     VECTOR_DB_DIR,
     VECTOR_WEIGHT,
 )
@@ -45,21 +46,25 @@ _embedder = SentenceTransformer(
     local_files_only=HF_OFFLINE,
 )
 
-try:
-    _reranker: CrossEncoder | None = CrossEncoder(
-        RERANKER_MODEL_NAME,
-        max_length=512,
-        cache_folder=HF_CACHE_DIR or None,
-        local_files_only=HF_OFFLINE,
-    )
-    print(f"[rag] Reranker loaded: {RERANKER_MODEL_NAME}")
-except Exception as exc:
-    _reranker = None
-    print(
-        f"[rag] WARNING: Could not load reranker ({RERANKER_MODEL_NAME}): {exc}\n"
-        f"[rag]          Falling back to RRF-only (no reranking).\n"
-        f"[rag]          Run `python cache_model.py` with internet to cache it."
-    )
+if not USE_RERANKER:
+    _reranker: CrossEncoder | None = None
+    print("[rag] Reranker disabled (USE_RERANKER=False) — using RRF order.")
+else:
+    try:
+        _reranker = CrossEncoder(
+            RERANKER_MODEL_NAME,
+            max_length=512,
+            cache_folder=HF_CACHE_DIR or None,
+            local_files_only=HF_OFFLINE,
+        )
+        print(f"[rag] Reranker loaded: {RERANKER_MODEL_NAME}")
+    except Exception as exc:
+        _reranker = None
+        print(
+            f"[rag] WARNING: Could not load reranker ({RERANKER_MODEL_NAME}): {exc}\n"
+            f"[rag]          Falling back to RRF-only (no reranking).\n"
+            f"[rag]          Run `python cache_model.py` with internet to cache it."
+        )
 
 # ---------------------------------------------------------------------------
 # Thread-safe store
