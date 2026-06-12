@@ -170,7 +170,7 @@ def save_store() -> None:
     Path(CHUNKS_PATH).write_text(
         json.dumps(chunks, ensure_ascii=False), encoding="utf-8"
     )
-    print(f"[rag] Saved vector store: {len(chunks)} chunks -> {VECTOR_DB_DIR}/")
+    print(f"[rag] Saved vector store: {len(chunks)} chunks -> {VECTOR_DB_DIR}/", flush=True)
 
 
 def load_store() -> int:
